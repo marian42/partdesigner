@@ -19,7 +19,7 @@ jobs:
         node-version: 'latest'
 
     - name: Install TypeScript
-      run: npm install -g typescript
+      run: npm install -g typescript@5.9.2
 
     - name: Compile TypeScript
       run: tsc

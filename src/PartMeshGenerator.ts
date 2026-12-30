@@ -1006,14 +1006,14 @@ class PartMeshGenerator extends MeshGenerator {
 			if (showInteriorEndCap && (angle1 < axleWingAngle || angle2 > axleWingAngle2)) {
 				this.triangles.push(new Triangle(
 					end,
-					end.plus(block.getOnCircle(startAngleInside, radius1Outside)),
-					end.plus(block.getOnCircle(endAngleInside, radius2Outside))));
+					end.plus(block.getOnCircle(startAngleInside, radius1Inside)),
+					end.plus(block.getOnCircle(endAngleInside, radius2Inside))));
 			}
 			if (showInteriorStartCap && (angle1 < axleWingAngle || angle2 > axleWingAngle2)) {
 				this.triangles.push(new Triangle(
 					start,
-					start.plus(block.getOnCircle(endAngleInside, radius2Outside)),
-					start.plus(block.getOnCircle(startAngleInside, radius1Outside))));
+					start.plus(block.getOnCircle(endAngleInside, radius2Inside)),
+					start.plus(block.getOnCircle(startAngleInside, radius1Inside))));
 			}
 		}
 		if (hasOpenEnd) {

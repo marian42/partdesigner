@@ -16,7 +16,7 @@ html, body {
 }
 
 .canvas-container {
-    padding-left: 420px;
+    padding-left: 470px;
     box-sizing: border-box;
     width: 100%;
     height: 100%;
@@ -277,6 +277,11 @@ input[type=radio]:checked + label.radiolabel.z:hover, label.radiolabel.z:hover {
 
 .part-buttons {
     margin-bottom: 10px;
+}
+
+.part-buttons button {
+    padding: 10px 18px;
+    height: 40px;
 }
 
 #prusa-buttons {

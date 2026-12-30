@@ -162,12 +162,16 @@ class STLExporter {
         return exporter.buffer;
     }
     
-    public static saveSTLFile(part: Part, measurements: Measurements, name="part") {
+    public static createSTLFile(part: Part, measurements: Measurements, name="part"): File {
         let filename = name.toLowerCase().replaceAll(" ", "_") + ".stl";
-        let blob = new Blob([STLExporter.createBuffer(part, measurements)], { type: "application/octet-stream" });
+        return new File([STLExporter.createBuffer(part, measurements)], filename, { type: "model/stl" });
+    }
+
+    public static saveSTLFile(part: Part, measurements: Measurements, name="part") {
+        let file = STLExporter.createSTLFile(part, measurements, name);
         let link = document.createElement('a');
-        link.href = window.URL.createObjectURL(blob);
-        link.download = filename;
+        link.href = window.URL.createObjectURL(file);
+        link.download = file.name;
         link.click();
     }
 }

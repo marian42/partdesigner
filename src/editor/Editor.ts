@@ -32,8 +32,11 @@ class Editor {
 	measurements: Measurements = new Measurements();
 	previousMousePostion: [number, number];
 
+	private readonly showPrusaButtons: boolean;
+
 	constructor() {
 		var url = new URL(document.URL);
+		this.showPrusaButtons = url.searchParams.get("prusa") == "true";
 		if (url.searchParams.has("part")) {
 			this.part = Part.fromString(url.searchParams.get("part")!);
 			if (url.searchParams.has("name")) {
@@ -83,6 +86,13 @@ class Editor {
 		document.getElementById("share")!.addEventListener("click", (event: MouseEvent) => this.share());
 		document.getElementById("save-stl")!.addEventListener("click", (event: MouseEvent) => this.saveSTL());
 		document.getElementById("save-studio")!.addEventListener("click", (event: MouseEvent) => this.saveStudioPart());
+		if (this.showPrusaButtons) {
+			document.getElementById("prusa-buttons")!.hidden = false;
+			document.getElementById("open-easyprint")!.addEventListener("click", (event: MouseEvent) => this.openInEasyPrint());
+			let prusaSlicerButton = document.getElementById("open-prusaslicer") as HTMLButtonElement;
+			prusaSlicerButton.hidden = !PrusaExporter.canOpenInPrusaSlicer();
+			prusaSlicerButton.addEventListener("click", (event: MouseEvent) => this.openInPrusaSlicer(prusaSlicerButton));
+		}
 		document.getElementById("remove")!.addEventListener("click", (event: MouseEvent) => this.remove());
 		document.getElementById("style")!.addEventListener("change", (event: Event) => this.setRenderStyle(parseInt((event.srcElement as HTMLSelectElement).value)));
         window.addEventListener("resize", (e: Event) => this.camera.onResize());
@@ -113,6 +123,24 @@ class Editor {
 		StudioPartExporter.savePartFile(this.part, this.measurements, this.getName());
 	}
 
+	private openInEasyPrint() {
+		let file = STLExporter.createSTLFile(this.part, this.measurements, this.getName());
+		PrusaExporter.openInEasyPrint(file, new URL(this.getShareUrl(), document.URL).href);
+	}
+
+	private async openInPrusaSlicer(button: HTMLButtonElement) {
+		button.disabled = true;
+		try {
+			let file = STLExporter.createSTLFile(this.part, this.measurements, this.getName());
+			await PrusaExporter.openInPrusaSlicer(file);
+		} catch (error) {
+			console.error(error);
+			alert("The part could not be sent to PrusaSlicer. Please try again or use \"Save STL\" instead.");
+		} finally {
+			button.disabled = false;
+		}
+	}
+
 	private initializeEditor(elementId: string, onchange: (value: string) => void) {
 		var element = document.getElementById(elementId)!;
 		for (var i = 0; i < element.children.length; i++) {
@@ -128,13 +156,23 @@ class Editor {
 		this.updateMesh();
 	}
 
-	private share() {
-		var name = this.getName();
-		var url = "?part=" + this.part.toString();
+	public getPartUrl(part: string, name: string): string {
+		var url = "?part=" + part;
 		if (name.length != 0) {
 			url += '&name=' + encodeURIComponent(name);
 		}
-		window.history.pushState({}, document.title, url);
+		if (this.showPrusaButtons) {
+			url += '&prusa=true';
+		}
+		return url;
+	}
+
+	private getShareUrl(): string {
+		return this.getPartUrl(this.part.toString(), this.getName());
+	}
+
+	private share() {
+		window.history.pushState({}, document.title, this.getShareUrl());
 	}
 
 	private remove() {

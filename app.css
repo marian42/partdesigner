@@ -24,7 +24,7 @@ html, body {
 
 .sidebar {
     background-color: rgb(219, 219, 219);
-    width: 420px;
+    width: 460px;
     height: 100%;
     position: fixed;
     overflow: auto;
@@ -277,6 +277,84 @@ input[type=radio]:checked + label.radiolabel.z:hover, label.radiolabel.z:hover {
 
 .part-buttons {
     margin-bottom: 10px;
+}
+
+#prusa-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 6px;
+}
+
+#prusa-buttons[hidden], #prusa-buttons button[hidden] {
+    display: none;
+}
+
+/* Branding according to https://slicer.printables.com/developers/import */
+.easyprint-button, .prusaslicer-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 18px;
+    background: #fff;
+    color: #1a1a1a;
+    text-shadow: none;
+    border: 1px solid #dadce0;
+    border-radius: 8px;
+    font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1;
+    cursor: pointer;
+    transition: box-shadow 0.15s ease, border-color 0.15s ease;
+}
+
+.easyprint-button:hover, .prusaslicer-button:hover {
+    background: #fff;
+    color: #1a1a1a;
+    text-shadow: none;
+    border-color: #c5c9d0;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+}
+
+.easyprint-button:active, .prusaslicer-button:active {
+    background: #f7f7f9;
+}
+
+.easyprint-button:focus-visible {
+    outline: 2px solid #fd5000;
+    outline-offset: 2px;
+}
+
+.prusaslicer-button:focus-visible {
+    outline: 2px solid #ed6b21;
+    outline-offset: 2px;
+}
+
+.prusaslicer-button:disabled {
+    opacity: 0.6;
+    cursor: progress;
+}
+
+.easyprint-button__label {
+    letter-spacing: 0.01em;
+}
+
+.easyprint-button__logo {
+    height: 22px;
+    width: auto;
+    display: block;
+}
+
+.prusaslicer-button__icon {
+    width: 22px;
+    height: 22px;
+    display: block;
+}
+
+.prusaslicer-button__label strong {
+    font-weight: 700;
+    color: #ed6b21;
 }
 
 .key {

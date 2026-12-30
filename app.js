@@ -211,7 +211,7 @@ class PartMeshGenerator extends MeshGenerator {
         var adapter = new PerpendicularRoundedAdapter();
         adapter.directionToNeighbor = hasVerticalNeighbor ? block.vertical : block.horizontal;
         adapter.isVertical = hasVerticalNeighbor;
-        adapter.neighbor = hasHorizontalNeighbor ? neighbor1 : neighbor2;
+        adapter.neighbor = (hasHorizontalNeighbor ? neighbor1 : neighbor2);
         adapter.facesForward = block.forward.dot(adapter.neighbor.horizontal.plus(adapter.neighbor.vertical)) < 0;
         adapter.sourceBlock = block;
         if (!this.smallBlocks.containsKey(block.position.plus(block.forward.times(adapter.facesForward ? 1 : -1)))) {
@@ -359,15 +359,6 @@ class PartMeshGenerator extends MeshGenerator {
         var verticalOrHorizontal = verticalNeighbor != null ? block.vertical : block.horizontal;
         if (neighbor != null && neighbor.rounded && neighbor.forward.dot(verticalOrHorizontal) != 0) {
             return neighbor;
-        }
-        else {
-            return null;
-        }
-    }
-    getPerpendicularRoundedNeighborOrNull2(block) {
-        var smallBlock = this.smallBlocks.get(block.smallBlockPosition);
-        if (smallBlock.perpendicularRoundedAdapter != null) {
-            return smallBlock.perpendicularRoundedAdapter.neighbor;
         }
         else {
             return null;
@@ -896,10 +887,10 @@ class PartMeshGenerator extends MeshGenerator {
             }
             // Inside caps
             if (showInteriorEndCap && (angle1 < axleWingAngle || angle2 > axleWingAngle2)) {
-                this.triangles.push(new Triangle(end, end.plus(block.getOnCircle(startAngleInside, radius1Outside)), end.plus(block.getOnCircle(endAngleInside, radius2Outside))));
+                this.triangles.push(new Triangle(end, end.plus(block.getOnCircle(startAngleInside, radius1Inside)), end.plus(block.getOnCircle(endAngleInside, radius2Inside))));
             }
             if (showInteriorStartCap && (angle1 < axleWingAngle || angle2 > axleWingAngle2)) {
-                this.triangles.push(new Triangle(start, start.plus(block.getOnCircle(endAngleInside, radius2Outside)), start.plus(block.getOnCircle(startAngleInside, radius1Outside))));
+                this.triangles.push(new Triangle(start, start.plus(block.getOnCircle(endAngleInside, radius2Inside)), start.plus(block.getOnCircle(startAngleInside, radius1Inside))));
             }
         }
         if (hasOpenEnd) {
@@ -925,7 +916,7 @@ class PartMeshGenerator extends MeshGenerator {
             && block.isFaceVisible(direction);
     }
     createTinyFace(position, size, direction) {
-        var vertices = null;
+        var vertices;
         if (direction.x > 0) {
             vertices = RIGHT_FACE_VERTICES;
         }
@@ -1037,12 +1028,10 @@ function inverseTetrahedralNumber(s) {
 }
 let DEG_TO_RAD = Math.PI / 180;
 function min(iterable, selector) {
-    var initialized = false;
-    var minValue;
+    var minValue = Infinity;
     for (let item of iterable) {
         let currentValue = selector(item);
-        if (!initialized || currentValue < minValue) {
-            initialized = true;
+        if (currentValue < minValue) {
             minValue = currentValue;
         }
     }
@@ -1166,7 +1155,7 @@ class Catalog {
         for (var item of this.items) {
             var catalogLink = document.createElement("a");
             catalogLink.className = "catalogItem";
-            catalogLink.href = "?part=" + item.string + "&name=" + encodeURIComponent(item.name);
+            catalogLink.href = editor.getPartUrl(item.string, item.name);
             catalogLink.title = item.name;
             this.container.appendChild(catalogLink);
             var itemCanvas = document.createElement("canvas");
@@ -1258,14 +1247,14 @@ class Catalog {
     onSelectPart(item, event) {
         editor.part = Part.fromString(item.string);
         editor.updateMesh(true);
-        window.history.pushState({}, document.title, "?part=" + item.string + "&name=" + encodeURIComponent(item.name));
+        window.history.pushState({}, document.title, editor.getPartUrl(item.string, item.name));
         event.preventDefault();
         editor.setName(item.name);
     }
 }
 "use strict";
 class CatalogItem {
-    part = null;
+    part;
     id;
     string;
     name;
@@ -1299,14 +1288,15 @@ class Editor {
     zoom = 5;
     zoomStep = 0.9;
     mouseMode = MouseMode.None;
-    lastMousePosition;
     handles;
     editorState;
     style = RenderStyle.Contour;
     measurements = new Measurements();
     previousMousePostion;
+    showPrusaButtons;
     constructor() {
         var url = new URL(document.URL);
+        this.showPrusaButtons = url.searchParams.get("prusa") == "true";
         if (url.searchParams.has("part")) {
             this.part = Part.fromString(url.searchParams.get("part"));
             if (url.searchParams.has("name")) {
@@ -1347,6 +1337,13 @@ class Editor {
         document.getElementById("share").addEventListener("click", (event) => this.share());
         document.getElementById("save-stl").addEventListener("click", (event) => this.saveSTL());
         document.getElementById("save-studio").addEventListener("click", (event) => this.saveStudioPart());
+        if (this.showPrusaButtons) {
+            document.getElementById("prusa-buttons").hidden = false;
+            document.getElementById("open-easyprint").addEventListener("click", (event) => this.openInEasyPrint());
+            let prusaSlicerButton = document.getElementById("open-prusaslicer");
+            prusaSlicerButton.hidden = !PrusaExporter.canOpenInPrusaSlicer();
+            prusaSlicerButton.addEventListener("click", (event) => this.openInPrusaSlicer(prusaSlicerButton));
+        }
         document.getElementById("remove").addEventListener("click", (event) => this.remove());
         document.getElementById("style").addEventListener("change", (event) => this.setRenderStyle(parseInt(event.srcElement.value)));
         window.addEventListener("resize", (e) => this.camera.onResize());
@@ -1370,6 +1367,24 @@ class Editor {
     saveStudioPart() {
         StudioPartExporter.savePartFile(this.part, this.measurements, this.getName());
     }
+    openInEasyPrint() {
+        let file = STLExporter.createSTLFile(this.part, this.measurements, this.getName());
+        PrusaExporter.openInEasyPrint(file, new URL(this.getShareUrl(), document.URL).href);
+    }
+    async openInPrusaSlicer(button) {
+        button.disabled = true;
+        try {
+            let file = STLExporter.createSTLFile(this.part, this.measurements, this.getName());
+            await PrusaExporter.openInPrusaSlicer(file);
+        }
+        catch (error) {
+            console.error(error);
+            alert("The part could not be sent to PrusaSlicer. Please try again or use \"Save STL\" instead.");
+        }
+        finally {
+            button.disabled = false;
+        }
+    }
     initializeEditor(elementId, onchange) {
         var element = document.getElementById(elementId);
         for (var i = 0; i < element.children.length; i++) {
@@ -1383,13 +1398,21 @@ class Editor {
         this.part.blocks.clear();
         this.updateMesh();
     }
-    share() {
-        var name = this.getName();
-        var url = "?part=" + this.part.toString();
+    getPartUrl(part, name) {
+        var url = "?part=" + part;
         if (name.length != 0) {
             url += '&name=' + encodeURIComponent(name);
         }
-        window.history.pushState({}, document.title, url);
+        if (this.showPrusaButtons) {
+            url += '&prusa=true';
+        }
+        return url;
+    }
+    getShareUrl() {
+        return this.getPartUrl(this.part.toString(), this.getName());
+    }
+    share() {
+        window.history.pushState({}, document.title, this.getShareUrl());
     }
     remove() {
         this.part.clearBlock(this.handles.getSelectedBlock(), this.editorState.orientation);
@@ -1911,6 +1934,70 @@ var RenderStyle;
     RenderStyle[RenderStyle["SolidWireframe"] = 3] = "SolidWireframe";
 })(RenderStyle || (RenderStyle = {}));
 "use strict";
+// Hands a generated model file over to Prusa EasyPrint or PrusaSlicer.
+// See https://slicer.printables.com/developers/import
+class PrusaExporter {
+    static IMPORT_URL = "https://slicer.printables.com/import";
+    // Submits a form instead of using fetch(), so that the browser follows the redirect to EasyPrint in a new tab.
+    // This must be called synchronously from a click handler, otherwise the new tab may be blocked as a popup.
+    static openInEasyPrint(file, sourceUrl) {
+        let form = document.createElement("form");
+        form.method = "POST";
+        form.action = PrusaExporter.IMPORT_URL;
+        form.enctype = "multipart/form-data";
+        form.target = "_blank";
+        form.style.display = "none";
+        // The files of an input element can only be set using a DataTransfer object
+        let dataTransfer = new DataTransfer();
+        dataTransfer.items.add(file);
+        let fileInput = document.createElement("input");
+        fileInput.type = "file";
+        fileInput.name = "file";
+        fileInput.files = dataTransfer.files;
+        form.appendChild(fileInput);
+        PrusaExporter.addField(form, "file_source_name", "Part Designer");
+        PrusaExporter.addField(form, "file_source_url", sourceUrl);
+        document.body.appendChild(form);
+        form.submit();
+        form.remove();
+    }
+    // Uploads the file to temporary storage and launches the PrusaSlicer desktop app, which downloads it from there.
+    static async openInPrusaSlicer(file) {
+        let formData = new FormData();
+        formData.append("file", file);
+        let response = await fetch(PrusaExporter.IMPORT_URL, {
+            method: "POST",
+            headers: { "Accept": "application/json" },
+            body: formData
+        });
+        if (!response.ok) {
+            throw new Error("Upload failed: HTTP " + response.status);
+        }
+        let url = (await response.json()).prusaslicer_url;
+        if (!url?.startsWith("prusaslicer://")) {
+            throw new Error("Unexpected response from the import service");
+        }
+        let link = document.createElement("a");
+        link.href = url;
+        link.click();
+    }
+    // PrusaSlicer is only available for Windows, macOS and Linux
+    static canOpenInPrusaSlicer() {
+        if (/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)) {
+            return false;
+        }
+        // iPads can identify as Macintosh, but unlike Macs they have a touchscreen
+        return !(/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+    }
+    static addField(form, name, value) {
+        let input = document.createElement("input");
+        input.type = "hidden";
+        input.name = name;
+        input.value = value;
+        form.appendChild(input);
+    }
+}
+"use strict";
 class STLExporter {
     buffer;
     view;
@@ -1931,17 +2018,11 @@ class STLExporter {
         this.view.setInt16(offset + 48, 0, true);
     }
     static fixOpenEdges(triangles) {
-        var points = [];
+        let points = new PointGrid();
         for (var triangle of triangles) {
-            if (!containsPoint(points, triangle.v1)) {
-                points.push(triangle.v1);
-            }
-            if (!containsPoint(points, triangle.v2)) {
-                points.push(triangle.v2);
-            }
-            if (!containsPoint(points, triangle.v3)) {
-                points.push(triangle.v3);
-            }
+            points.add(triangle.v1);
+            points.add(triangle.v2);
+            points.add(triangle.v3);
         }
         var result = [];
         for (var triangle of triangles) {
@@ -1954,7 +2035,9 @@ class STLExporter {
             let edge1LengthSquared = Math.pow(edge1Direction.magnitude(), 2);
             let edge2LengthSquared = Math.pow(edge2Direction.magnitude(), 2);
             let edge3LengthSquared = Math.pow(edge3Direction.magnitude(), 2);
-            for (var point of points) {
+            let longestEdge = Math.sqrt(Math.max(edge1LengthSquared, edge2LengthSquared, edge3LengthSquared));
+            let margin = 0.002 * (1 + longestEdge);
+            for (let point of points.getPointsNearTriangle(triangle, margin)) {
                 var vertex1Relative = point.minus(triangle.v1);
                 var vertex2Relative = point.minus(triangle.v2);
                 var vertex3Relative = point.minus(triangle.v3);
@@ -2027,12 +2110,15 @@ class STLExporter {
         }
         return exporter.buffer;
     }
-    static saveSTLFile(part, measurements, name = "part") {
+    static createSTLFile(part, measurements, name = "part") {
         let filename = name.toLowerCase().replaceAll(" ", "_") + ".stl";
-        let blob = new Blob([STLExporter.createBuffer(part, measurements)], { type: "application/octet-stream" });
+        return new File([STLExporter.createBuffer(part, measurements)], filename, { type: "model/stl" });
+    }
+    static saveSTLFile(part, measurements, name = "part") {
+        let file = STLExporter.createSTLFile(part, measurements, name);
         let link = document.createElement('a');
-        link.href = window.URL.createObjectURL(blob);
-        link.download = filename;
+        link.href = window.URL.createObjectURL(file);
+        link.download = file.name;
         link.click();
     }
 }
@@ -2347,6 +2433,56 @@ class Mesh {
     }
     getVertexCount() {
         return this.triangles.length * 3;
+    }
+}
+"use strict";
+// Stores distinct points in a uniform grid, so that the points in a region can be found without checking all of them.
+class PointGrid {
+    static CELL_SIZE = 0.25;
+    // Allows cell indices from -65536 to 65535 on each axis
+    static KEY_RANGE = 131072;
+    cells = new Map();
+    static getCellIndex(coordinate) {
+        return Math.floor(coordinate / PointGrid.CELL_SIZE);
+    }
+    static getKey(x, y, z) {
+        let offset = PointGrid.KEY_RANGE / 2;
+        return ((x + offset) * PointGrid.KEY_RANGE + y + offset) * PointGrid.KEY_RANGE + z + offset;
+    }
+    // Adds a point, unless the grid already contains it
+    add(point) {
+        let key = PointGrid.getKey(PointGrid.getCellIndex(point.x), PointGrid.getCellIndex(point.y), PointGrid.getCellIndex(point.z));
+        let cell = this.cells.get(key);
+        if (cell === undefined) {
+            this.cells.set(key, [point]);
+        }
+        else if (!containsPoint(cell, point)) {
+            cell.push(point);
+        }
+    }
+    // Returns all points in the bounding box of the triangle, extended by a margin on each side
+    getPointsNearTriangle(triangle, margin) {
+        let minX = Math.min(triangle.v1.x, triangle.v2.x, triangle.v3.x) - margin;
+        let minY = Math.min(triangle.v1.y, triangle.v2.y, triangle.v3.y) - margin;
+        let minZ = Math.min(triangle.v1.z, triangle.v2.z, triangle.v3.z) - margin;
+        let maxX = Math.max(triangle.v1.x, triangle.v2.x, triangle.v3.x) + margin;
+        let maxY = Math.max(triangle.v1.y, triangle.v2.y, triangle.v3.y) + margin;
+        let maxZ = Math.max(triangle.v1.z, triangle.v2.z, triangle.v3.z) + margin;
+        let result = [];
+        for (let x = PointGrid.getCellIndex(minX); x <= PointGrid.getCellIndex(maxX); x++) {
+            for (let y = PointGrid.getCellIndex(minY); y <= PointGrid.getCellIndex(maxY); y++) {
+                for (let z = PointGrid.getCellIndex(minZ); z <= PointGrid.getCellIndex(maxZ); z++) {
+                    for (let point of this.cells.get(PointGrid.getKey(x, y, z)) ?? []) {
+                        if (point.x >= minX && point.x <= maxX
+                            && point.y >= minY && point.y <= maxY
+                            && point.z >= minZ && point.z <= maxZ) {
+                            result.push(point);
+                        }
+                    }
+                }
+            }
+        }
+        return result;
     }
 }
 "use strict";
@@ -2911,7 +3047,7 @@ class TinyBlock extends SmallBlock {
     isExteriorMerged = false;
     interiorMergedBlocks = 1;
     isInteriorMerged = false;
-    visibleFaces = null;
+    visibleFaces;
     angle;
     isCenter;
     smallBlockPosition;

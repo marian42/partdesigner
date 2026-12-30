@@ -19,10 +19,10 @@ jobs:
         node-version: 'latest'
 
     - name: Install TypeScript
-      run: npm install -g typescript@5.9.2
+      run: npm install -g typescript@7.1.2
 
-    - name: Compile TypeScript
-      run: tsc
+    - name: Build app.js
+      run: node build.mjs
 
     - name: Deploy to GitHub Pages
       uses: peaceiris/actions-gh-pages@v3
@@ -30,5 +30,5 @@ jobs:
         github_token: ${{ secrets.GITHUB_TOKEN }}
         publish_dir: .
         publish_branch: gh-pages
-        exclude_assets: .github,src,.gitignore,app.js.map,LICENSE,README.md,tsconfig.json,app.ts
+        exclude_assets: .github,src,build,build.mjs,.gitignore,app.js.map,LICENSE,README.md,tsconfig.json,app.ts
         full_commit_message: Deploy to Github Pages

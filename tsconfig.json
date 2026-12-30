@@ -1,6 +1,8 @@
 {
     "compilerOptions": {
-        "outFile": "app.js",
+        "rootDir": ".",
+        "outDir": "build",
+        "strict": false,
         "sourceMap": true,
         "target": "esnext",
     },

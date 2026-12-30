@@ -22,18 +22,12 @@ class STLExporter {
     }
 
     private static fixOpenEdges(triangles: Triangle[]): Triangle[] {
-        var points: Vector3[] = [];
+        let points = new PointGrid();
 
         for (var triangle of triangles) {
-            if (!containsPoint(points, triangle.v1)) {
-                points.push(triangle.v1);
-            }
-            if (!containsPoint(points, triangle.v2)) {
-                points.push(triangle.v2);
-            }
-            if (!containsPoint(points, triangle.v3)) {
-                points.push(triangle.v3);
-            }
+            points.add(triangle.v1);
+            points.add(triangle.v2);
+            points.add(triangle.v3);
         }
 
         var result: Triangle[] = [];
@@ -50,8 +44,11 @@ class STLExporter {
             let edge1LengthSquared = Math.pow(edge1Direction.magnitude(), 2);
             let edge2LengthSquared = Math.pow(edge2Direction.magnitude(), 2);
             let edge3LengthSquared = Math.pow(edge3Direction.magnitude(), 2);
+            
+            let longestEdge = Math.sqrt(Math.max(edge1LengthSquared, edge2LengthSquared, edge3LengthSquared));
+            let margin = 0.002 * (1 + longestEdge);
 
-            for (var point of points) {
+            for (let point of points.getPointsNearTriangle(triangle, margin)) {
                 var vertex1Relative = point.minus(triangle.v1);
                 var vertex2Relative = point.minus(triangle.v2);
                 var vertex3Relative = point.minus(triangle.v3);

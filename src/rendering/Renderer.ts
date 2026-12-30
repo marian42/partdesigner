@@ -1,3 +1,3 @@
 interface Renderer {
-	render(camera: Camera);
+	render(camera: Camera): void;
 }

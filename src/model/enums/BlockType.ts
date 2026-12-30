@@ -8,7 +8,7 @@
 	BallSocket
 }
 
-const BLOCK_TYPE = {
+const BLOCK_TYPE: Record<string, BlockType> = {
 	"solid": BlockType.Solid,
 	"pinhole": BlockType.PinHole,
 	"axlehole": BlockType.AxleHole,

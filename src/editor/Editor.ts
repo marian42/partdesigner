@@ -22,7 +22,6 @@ class Editor {
 	zoomStep = 0.9;
 
 	mouseMode = MouseMode.None;
-	lastMousePosition: [number, number];
 
 	handles: Handles;
 
@@ -36,9 +35,9 @@ class Editor {
 	constructor() {
 		var url = new URL(document.URL);
 		if (url.searchParams.has("part")) {
-			this.part = Part.fromString(url.searchParams.get("part"));
+			this.part = Part.fromString(url.searchParams.get("part")!);
 			if (url.searchParams.has("name")) {
-				this.setName(url.searchParams.get("name"));
+				this.setName(url.searchParams.get("name")!);
 			}
 		} else {
 			this.part = Part.fromString(catalog.items[Math.floor(Math.random() * catalog.items.length)].string);
@@ -80,28 +79,28 @@ class Editor {
 		this.canvas.addEventListener("contextmenu", (event: Event) => event.preventDefault());
 		this.canvas.addEventListener("wheel", (event: WheelEvent) => this.onScroll(event));
 		window.addEventListener("keydown", (event: KeyboardEvent) => this.onKeydown(event));
-		document.getElementById("clear").addEventListener("click", (event: MouseEvent) => this.clear());
-		document.getElementById("share").addEventListener("click", (event: MouseEvent) => this.share());
-		document.getElementById("save-stl").addEventListener("click", (event: MouseEvent) => this.saveSTL());
-		document.getElementById("save-studio").addEventListener("click", (event: MouseEvent) => this.saveStudioPart());
-		document.getElementById("remove").addEventListener("click", (event: MouseEvent) => this.remove());
-		document.getElementById("style").addEventListener("change", (event: MouseEvent) => this.setRenderStyle(parseInt((event.srcElement as HTMLSelectElement).value)));
+		document.getElementById("clear")!.addEventListener("click", (event: MouseEvent) => this.clear());
+		document.getElementById("share")!.addEventListener("click", (event: MouseEvent) => this.share());
+		document.getElementById("save-stl")!.addEventListener("click", (event: MouseEvent) => this.saveSTL());
+		document.getElementById("save-studio")!.addEventListener("click", (event: MouseEvent) => this.saveStudioPart());
+		document.getElementById("remove")!.addEventListener("click", (event: MouseEvent) => this.remove());
+		document.getElementById("style")!.addEventListener("change", (event: Event) => this.setRenderStyle(parseInt((event.srcElement as HTMLSelectElement).value)));
         window.addEventListener("resize", (e: Event) => this.camera.onResize());
-		document.getElementById("applymeasurements").addEventListener("click", (event: MouseEvent) => this.applyMeasurements());
-		document.getElementById("resetmeasurements").addEventListener("click", (event: MouseEvent) => this.resetMeasurements());
+		document.getElementById("applymeasurements")!.addEventListener("click", (event: MouseEvent) => this.applyMeasurements());
+		document.getElementById("resetmeasurements")!.addEventListener("click", (event: MouseEvent) => this.resetMeasurements());
 
 		this.initializeEditor("type", (typeName: string) => this.setType(typeName));
 		this.initializeEditor("orientation", (orientationName: string) => this.setOrientation(orientationName));
 		this.initializeEditor("size", (sizeName: string) => this.setSize(sizeName));
 		this.initializeEditor("rounded", (roundedName: string) => this.setRounded(roundedName));
 
-		document.getElementById("blockeditor").addEventListener("toggle", (event: MouseEvent) => this.onNodeEditorClick(event));
+		document.getElementById("blockeditor")!.addEventListener("toggle", (event: Event) => this.onNodeEditorClick(event));
 
 		this.getNameTextbox().addEventListener("change", (event: Event) => this.onPartNameChange(event));
 		this.getNameTextbox().addEventListener("keyup", (event: Event) => this.onPartNameChange(event));
 	}
 
-	private onNodeEditorClick(event: MouseEvent) {
+	private onNodeEditorClick(event: Event) {
 		this.handles.visible = (event.srcElement as HTMLDetailsElement).open;
 		this.camera.render();
 	}
@@ -115,7 +114,7 @@ class Editor {
 	}
 
 	private initializeEditor(elementId: string, onchange: (value: string) => void) {
-		var element = document.getElementById(elementId);
+		var element = document.getElementById(elementId)!;
 		for (var i = 0; i < element.children.length; i++) {
 			var child = element.children[i];
 			if (child.tagName.toLowerCase() == "label") {				

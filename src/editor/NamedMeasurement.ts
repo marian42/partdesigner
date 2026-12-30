@@ -1,11 +1,13 @@
+type MeasurementName = Exclude<keyof Measurements, "enforceConstraints">;
+
 class NamedMeasurement {
-	private name: string;
+	private name: MeasurementName;
 	private relative: boolean;
 	private displayDouble: boolean;
 	private domElement: HTMLInputElement;
 	private resetElement: HTMLAnchorElement;
 
-	constructor(name: string, relative: boolean, displayDouble: boolean) {
+	constructor(name: MeasurementName, relative: boolean, displayDouble: boolean) {
 		this.name = name;
 		this.relative = relative;
 		this.displayDouble = displayDouble;

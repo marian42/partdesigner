@@ -115,7 +115,7 @@ class PartMeshGenerator extends MeshGenerator {
 		var adapter = new PerpendicularRoundedAdapter();
 		adapter.directionToNeighbor = hasVerticalNeighbor ? block.vertical : block.horizontal;
 		adapter.isVertical = hasVerticalNeighbor;
-		adapter.neighbor = hasHorizontalNeighbor ? neighbor1 : neighbor2;
+		adapter.neighbor = (hasHorizontalNeighbor ? neighbor1 : neighbor2)!;
 		adapter.facesForward = block.forward.dot(adapter.neighbor.horizontal.plus(adapter.neighbor.vertical)) < 0;
 		adapter.sourceBlock = block;
 		
@@ -193,7 +193,7 @@ class PartMeshGenerator extends MeshGenerator {
 					this.tinyBlocks.remove(to);
 					continue;
 				}
-				if (smallBlock.orientation == nextBlock.orientation) {
+				if (smallBlock.orientation == nextBlock!.orientation) {
 					if (Math.abs(a) < 2 && Math.abs(b) < 2) {
 						this.tinyBlocks.get(to).rounded = true;
 					}
@@ -270,7 +270,7 @@ class PartMeshGenerator extends MeshGenerator {
 		}
 	}
 
-	private getPerpendicularRoundedNeighborOrNull(block: TinyBlock): SmallBlock {
+	private getPerpendicularRoundedNeighborOrNull(block: TinyBlock): SmallBlock | null {
 		var verticalNeighbor = this.smallBlocks.getOrNull(block.smallBlockPosition.plus(block.vertical));
 		var horizontalNeighbor = this.smallBlocks.getOrNull(block.smallBlockPosition.plus(block.horizontal));
 		var neighbor = verticalNeighbor != null ? verticalNeighbor : horizontalNeighbor;
@@ -282,15 +282,6 @@ class PartMeshGenerator extends MeshGenerator {
 		}
 	}
 
-	private getPerpendicularRoundedNeighborOrNull2(block: TinyBlock): SmallBlock {
-		var smallBlock = this.smallBlocks.get(block.smallBlockPosition);
-		if (smallBlock.perpendicularRoundedAdapter != null) {
-			return smallBlock.perpendicularRoundedAdapter.neighbor;
-		} else {
-			return null;
-		}
-	}
-	
 	private preventMergingForPerpendicularRoundedBlock(block1: TinyBlock, block2: TinyBlock): boolean {
 		if (!block1.rounded || !block2.rounded || !block1.isCenter) {
 			return false;
@@ -301,7 +292,7 @@ class PartMeshGenerator extends MeshGenerator {
 		var inside1 = neighbor1 != null && block1.position.minus(neighbor1.position.times(3)).dot(neighbor1.vertical.plus(neighbor1.horizontal)) <= 0;
 		var inside2 = neighbor2 != null && block2.position.minus(neighbor2.position.times(3)).dot(neighbor2.vertical.plus(neighbor2.horizontal)) <= 0;
 		
-		return inside1 != inside2 || (inside1 && inside2 && !neighbor1.position.equals(neighbor2.position));
+		return inside1 != inside2 || (inside1 && inside2 && !neighbor1!.position.equals(neighbor2!.position));
 	}
 
     private mergeSimilarBlocks() {
@@ -373,12 +364,12 @@ class PartMeshGenerator extends MeshGenerator {
         this.tinyBlocks.set(position, new TinyBlock(position, source));
     }
 	
-    private getNextBlock(block: TinyBlock, interior: boolean): TinyBlock {
+    private getNextBlock(block: TinyBlock, interior: boolean): TinyBlock | null {
 		var mergedAmount = interior ? block.interiorMergedBlocks : block.exteriorMergedBlocks;
         return this.tinyBlocks.getOrNull(block.position.plus(block.forward.times(mergedAmount)));
     }
 
-    private getPreviousBlock(block: TinyBlock): TinyBlock {
+    private getPreviousBlock(block: TinyBlock): TinyBlock | null {
         return this.tinyBlocks.getOrNull(block.position.minus(block.forward));
     }
 
@@ -869,7 +860,7 @@ class PartMeshGenerator extends MeshGenerator {
 			center.plus(verticalInner).plus(horizontalOuter), odd != flipped);
 	}
 
-    private showInteriorCap(currentBlock: SmallBlock, neighbor: SmallBlock): boolean {
+    private showInteriorCap(currentBlock: SmallBlock, neighbor: SmallBlock | null): boolean {
         if (neighbor == null) {
             return false;
         }
@@ -1064,7 +1055,7 @@ class PartMeshGenerator extends MeshGenerator {
 	}
 
     private createTinyFace(position: Vector3, size: Vector3, direction: Vector3) {
-		var vertices: Vector3[] = null;
+		var vertices: Vector3[];
 
 		if (direction.x > 0) {
 			vertices = RIGHT_FACE_VERTICES;

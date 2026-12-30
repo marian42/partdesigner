@@ -18,7 +18,7 @@
 		return this.data[key.x][key.y][key.z];
 	}
 
-	getOrNull(key: Vector3): T {
+	getOrNull(key: Vector3): T | null {
 		if (!this.containsKey(key)) {
 			return null;
 		}

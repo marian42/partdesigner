@@ -4,7 +4,7 @@
 	Z = 2
 }
 
-const ORIENTATION = {
+const ORIENTATION: Record<string, Orientation> = {
 	"x": Orientation.X,
 	"y": Orientation.Y,
 	"z": Orientation.Z

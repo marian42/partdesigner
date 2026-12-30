@@ -1,8 +1,8 @@
 class Mesh {
     public readonly triangles: Triangle[];
 
-    private vertexBuffer: WebGLBuffer = null;
-    private normalBuffer: WebGLBuffer = null;
+    private vertexBuffer: WebGLBuffer | null = null;
+    private normalBuffer: WebGLBuffer | null = null;
 
     constructor(triangles: Triangle[]) {
         this.triangles = triangles;

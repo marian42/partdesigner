@@ -108,7 +108,7 @@ class StudioPartExporter {
 
                 offset += 1;
                 position = position.plus(startBlock.forward);
-                block = nextBlock;
+                block = nextBlock!;
             }
         }
 

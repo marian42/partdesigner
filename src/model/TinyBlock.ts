@@ -5,7 +5,7 @@
 	public interiorMergedBlocks = 1;
 	public isInteriorMerged = false;
 
-	private readonly visibleFaces: [boolean, boolean, boolean, boolean, boolean, boolean] = null;
+	private readonly visibleFaces: [boolean, boolean, boolean, boolean, boolean, boolean];
 
 	public readonly angle: number;
 	public readonly isCenter: boolean;

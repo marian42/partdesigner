@@ -1,5 +1,5 @@
 class CatalogItem {
-	part: Part = null;
+	part: Part;
 	id: number;
 	string: string;
 	name: string;

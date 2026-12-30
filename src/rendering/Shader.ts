@@ -3,7 +3,7 @@ class Shader {
 	public attributes: {[id: string]: number } = {};
 
 	private loadShader(type: number, source: string): WebGLShader {
-        let shader = gl.createShader(type);      
+        let shader = gl.createShader(type)!;      
         gl.shaderSource(shader, source);      
         gl.compileShader(shader);
 

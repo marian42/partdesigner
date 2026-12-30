@@ -5,12 +5,12 @@ class Catalog {
 	public items: CatalogItem[];
 
 	constructor() {
-		this.container = document.getElementById("catalog");
+		this.container = document.getElementById("catalog")!;
 		this.createCatalogItems();
-		document.getElementById("catalog").addEventListener("toggle", (event: MouseEvent) => this.onToggleCatalog(event));
+		document.getElementById("catalog")!.addEventListener("toggle", (event: Event) => this.onToggleCatalog(event));
 	}
 
-	private onToggleCatalog(event: MouseEvent) {
+	private onToggleCatalog(event: Event) {
 		if ((event.srcElement as HTMLDetailsElement).open && !this.initialized) {
 			this.createCatalogUI();
 		}
@@ -51,7 +51,7 @@ class Catalog {
 				.times(Matrix4.getRotation(new Vector3(0, 45, -30))
 				.times(Matrix4.getTranslation(new Vector3(-0.1, 0, 0))));
 			camera.render();
-			var context = itemCanvas.getContext("2d");
+			var context = itemCanvas.getContext("2d")!;
 			context.canvas.width = gl.canvas.width;
 			context.canvas.height = gl.canvas.height;
 			context.drawImage(canvas, 0, 0);

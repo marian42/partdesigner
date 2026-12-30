@@ -3,7 +3,7 @@
 	public readonly position: Vector3;
 	public hasInterior: boolean;
 
-	public perpendicularRoundedAdapter: PerpendicularRoundedAdapter = null;
+	public perpendicularRoundedAdapter: PerpendicularRoundedAdapter | null = null;
 
 	public readonly localX: number;
 	public readonly localY: number;

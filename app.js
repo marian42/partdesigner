@@ -1,3 +1,4 @@
+"use strict";
 let gl;
 var editor;
 var catalog;
@@ -14,6 +15,7 @@ window.onpopstate = function (event) {
         }
     }
 };
+"use strict";
 class MeshGenerator {
     triangles = [];
     measurements;
@@ -104,6 +106,7 @@ class MeshGenerator {
         return new Vector3(this.tinyIndexToWorld(position.x), this.tinyIndexToWorld(position.y), this.tinyIndexToWorld(position.z));
     }
 }
+"use strict";
 class PartMeshGenerator extends MeshGenerator {
     smallBlocks;
     tinyBlocks;
@@ -1015,6 +1018,7 @@ class PartMeshGenerator extends MeshGenerator {
         }
     }
 }
+"use strict";
 function triangularNumber(n) {
     return n * (n + 1) / 2;
 }
@@ -1092,6 +1096,7 @@ function containsPoint(list, query) {
     }
     return false;
 }
+"use strict";
 class Measurements {
     technicUnit = 8;
     edgeMargin = 0.2 / this.technicUnit;
@@ -1128,6 +1133,7 @@ class Measurements {
     }
 }
 const DEFAULT_MEASUREMENTS = new Measurements();
+"use strict";
 class Catalog {
     container;
     initialized = false;
@@ -1257,6 +1263,7 @@ class Catalog {
         editor.setName(item.name);
     }
 }
+"use strict";
 class CatalogItem {
     part = null;
     id;
@@ -1269,6 +1276,7 @@ class CatalogItem {
         this.part = Part.fromString(string);
     }
 }
+"use strict";
 var MouseMode;
 (function (MouseMode) {
     MouseMode[MouseMode["None"] = 0] = "None";
@@ -1568,12 +1576,14 @@ class Editor {
         this.getNameTextbox().value = name;
     }
 }
+"use strict";
 class EditorState {
     orientation = Orientation.X;
     type = BlockType.PinHole;
     fullSize = true;
     rounded = true;
 }
+"use strict";
 const ARROW_RADIUS_INNER = 0.05;
 const ARROW_RADIUS_OUTER = 0.15;
 const ARROW_LENGTH = 0.35;
@@ -1823,6 +1833,7 @@ class Handles {
         window.requestAnimationFrame(callback);
     }
 }
+"use strict";
 class NamedMeasurement {
     name;
     relative;
@@ -1891,6 +1902,7 @@ const NAMED_MEASUREMENTS = [
     new NamedMeasurement("ballRadius", true, true),
     new NamedMeasurement("ballBaseRadius", true, true)
 ];
+"use strict";
 var RenderStyle;
 (function (RenderStyle) {
     RenderStyle[RenderStyle["Contour"] = 0] = "Contour";
@@ -1898,6 +1910,7 @@ var RenderStyle;
     RenderStyle[RenderStyle["Wireframe"] = 2] = "Wireframe";
     RenderStyle[RenderStyle["SolidWireframe"] = 3] = "SolidWireframe";
 })(RenderStyle || (RenderStyle = {}));
+"use strict";
 class STLExporter {
     buffer;
     view;
@@ -2023,6 +2036,7 @@ class STLExporter {
         link.click();
     }
 }
+"use strict";
 class StudioPartExporter {
     static formatPoint(vector) {
         return (vector.x * 20).toFixed(4) + " " + (-vector.y * 20).toFixed(4) + " " + (-vector.z * 20).toFixed(4);
@@ -2153,6 +2167,7 @@ class StudioPartExporter {
         link.click();
     }
 }
+"use strict";
 class Matrix4 {
     elements;
     constructor(elements) {
@@ -2263,6 +2278,7 @@ class Matrix4 {
         ]);
     }
 }
+"use strict";
 class Mesh {
     triangles;
     vertexBuffer = null;
@@ -2333,6 +2349,7 @@ class Mesh {
         return this.triangles.length * 3;
     }
 }
+"use strict";
 class Quaternion {
     x;
     y;
@@ -2368,6 +2385,7 @@ class Quaternion {
         return new Quaternion(1, 0, 0, 0);
     }
 }
+"use strict";
 class Ray {
     point;
     direction;
@@ -2395,6 +2413,7 @@ class Ray {
         return result;
     }
 }
+"use strict";
 class Triangle {
     v1;
     v2;
@@ -2424,6 +2443,7 @@ class Triangle {
         return Vector3.interpolate(this.v3, this.v1, progress);
     }
 }
+"use strict";
 class TriangleWithNormals extends Triangle {
     n1;
     n2;
@@ -2435,6 +2455,7 @@ class TriangleWithNormals extends Triangle {
         this.n3 = n3;
     }
 }
+"use strict";
 class Vector3 {
     x;
     y;
@@ -2584,6 +2605,7 @@ const FACE_DIRECTIONS = [
     new Vector3(0, 0, 1),
     new Vector3(0, 0, -1)
 ];
+"use strict";
 class VectorDictionary {
     data = {};
     containsKey(key) {
@@ -2647,6 +2669,7 @@ class VectorDictionary {
         return false;
     }
 }
+"use strict";
 class Block {
     orientation;
     type;
@@ -2665,6 +2688,7 @@ class Block {
         this.isAttachment = this.type == BlockType.Pin || this.type == BlockType.Axle || this.type == BlockType.BallJoint;
     }
 }
+"use strict";
 ///<reference path="../geometry/Vector3.ts" />
 let CUBE = [
     new Vector3(0, 0, 0),
@@ -2821,6 +2845,7 @@ class Part {
         return Math.max(max.x - min.x, Math.max(max.y - min.y, max.z - min.z)) + 1;
     }
 }
+"use strict";
 class PerpendicularRoundedAdapter {
     isVertical;
     neighbor;
@@ -2828,6 +2853,7 @@ class PerpendicularRoundedAdapter {
     facesForward;
     sourceBlock;
 }
+"use strict";
 class SmallBlock extends Block {
     quadrant;
     position;
@@ -2879,6 +2905,7 @@ class SmallBlock extends Block {
         return this.right.times(Math.sin(angle + getAngle(this.quadrant)) * radius).plus(this.up.times(Math.cos(angle + getAngle(this.quadrant)) * radius));
     }
 }
+"use strict";
 class TinyBlock extends SmallBlock {
     exteriorMergedBlocks = 1;
     isExteriorMerged = false;
@@ -2955,6 +2982,7 @@ class TinyBlock extends SmallBlock {
         }
     }
 }
+"use strict";
 var BlockType;
 (function (BlockType) {
     BlockType[BlockType["Solid"] = 0] = "Solid";
@@ -2974,6 +3002,7 @@ const BLOCK_TYPE = {
     "balljoint": BlockType.BallJoint,
     "ballsocket": BlockType.BallSocket
 };
+"use strict";
 var Orientation;
 (function (Orientation) {
     Orientation[Orientation["X"] = 0] = "X";
@@ -3010,6 +3039,7 @@ const DOWN = {
     1: new Vector3(-1, 0, 0),
     2: new Vector3(0, -1, 0)
 };
+"use strict";
 var Quadrant;
 (function (Quadrant) {
     Quadrant[Quadrant["TopLeft"] = 0] = "TopLeft";
@@ -3036,6 +3066,7 @@ function getAngle(quadrant) {
     }
     throw new Error("Unknown quadrant: " + quadrant);
 }
+"use strict";
 class Camera {
     renderers = [];
     transform = Matrix4.getIdentity();
@@ -3114,6 +3145,7 @@ class Camera {
         return new Ray(inverseCameraTransform.transformPoint(viewSpacePoint), inverseCameraTransform.transformDirection(viewSpaceDirection));
     }
 }
+"use strict";
 class ContourPostEffect {
     shader;
     vertices;
@@ -3151,6 +3183,7 @@ class ContourPostEffect {
         gl.depthMask(true);
     }
 }
+"use strict";
 class MeshRenderer {
     shader;
     vertices;
@@ -3193,6 +3226,7 @@ class MeshRenderer {
         gl.drawArrays(gl.TRIANGLES, 0, this.vertexCount);
     }
 }
+"use strict";
 class NormalDepthRenderer {
     shader;
     vertices;
@@ -3237,6 +3271,8 @@ class NormalDepthRenderer {
         gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     }
 }
+"use strict";
+"use strict";
 class Shader {
     program;
     attributes = {};
@@ -3271,6 +3307,7 @@ class Shader {
         this.attributes[name] = gl.getUniformLocation(this.program, name);
     }
 }
+"use strict";
 class WireframeBox {
     shader;
     positions;
@@ -3327,6 +3364,7 @@ class WireframeBox {
         gl.drawArrays(gl.LINES, 0, 24);
     }
 }
+"use strict";
 class WireframeRenderer {
     shader;
     vertices;
@@ -3363,6 +3401,7 @@ class WireframeRenderer {
         gl.drawArrays(gl.LINES, 0, this.vertexCount);
     }
 }
+"use strict";
 const VERTEX_SHADER = `
     attribute vec4 vertexPosition;
     attribute vec4 normal;
